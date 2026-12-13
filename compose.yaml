@@ -1,0 +1,14 @@
+services:
+  spark:
+    build:
+      context: .
+      target: spark
+    command:
+      - sh
+      - -ec
+      - >-
+        python -m etl.clean_orders &&
+        python -m etl.spark_etl &&
+        python -m etl.check_spark
+    volumes:
+      - ./out/docker:/workspace/out

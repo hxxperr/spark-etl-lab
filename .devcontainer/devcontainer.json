@@ -1,0 +1,18 @@
+{
+    "name": "Spark ETL Lab",
+    "build": {
+        "dockerfile": "../Dockerfile",
+        "context": "..",
+        "target": "notebook"
+    },
+    "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+    "workspaceFolder": "/workspace",
+    "customizations": {
+        "vscode": {
+            "extensions": ["ms-python.python", "ms-toolsai.jupyter"],
+            "settings": {
+                "python.defaultInterpreterPath": "/usr/local/bin/python"
+            }
+        }
+    }
+}

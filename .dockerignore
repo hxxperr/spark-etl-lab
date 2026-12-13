@@ -1,0 +1,9 @@
+**
+!etl/
+!etl/*.py
+!exercises/
+!exercises/*.py
+!data/
+!data/*.csv
+!tests/
+!tests/*.py

@@ -1,0 +1,11 @@
+order_id,customer_id,order_date,amount,reason
+,C100,2026-12-01,100.00,missing_order_id
+,C100,2026-12-01,100.00,missing_order_id
+,C100,2026-12-01,100.00,missing_order_id
+,C100,2026-12-01,100.00,missing_order_id
+91,C100,2026-02-30,100.00,invalid_order_date
+92,C100,2026-02-30,100.00,invalid_order_date
+93,C100,2026-02-30,100.00,invalid_order_date
+94,C100,2026-12-01,abc,invalid_amount
+95,C100,2026-12-01,abc,invalid_amount
+96,C100,2026-12-01,abc,invalid_amount

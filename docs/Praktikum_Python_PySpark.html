@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>От первого CSV до витрины в PySpark</title>
+<style>
+:root{color-scheme:light;--ink:#202724;--muted:#535f57;--paper:#fffefa;--base:#f1f1e9;--rule:#d7ddd2;--accent:#185e45;--wash:#eaf4ed;--dark:#202d29;--light:#f3f8f4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--base);color:var(--ink);font:16px/1.62 "Segoe UI",system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:.18em}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #17724e;outline-offset:3px}
+.page{max-width:1060px;margin:0 auto;padding:24px 42px 64px;background:var(--paper);min-height:100vh}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:8px;z-index:3}
+header{padding:22px 0 20px;border-bottom:1px solid var(--rule)}.eyebrow{margin:0 0 8px;color:var(--accent);font-size:.82rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+h1,h2,h3{line-height:1.19;text-wrap:balance}h1{font-size:clamp(2.2rem,5.5vw,4rem);letter-spacing:-.045em;margin:0 0 14px;max-width:795px}h2{font-size:clamp(1.6rem,3vw,2.34rem);letter-spacing:-.027em;margin:0 0 14px}h3{font-size:1.2rem;margin:26px 0 7px}
+p{margin:0 0 14px}header p:not(.eyebrow){max-width:765px;font-size:1.12rem}.lead{font-size:1.05rem}
+nav{display:flex;flex-wrap:wrap;gap:5px 17px;margin:15px 0 0;font-size:.95rem}nav a{padding:4px 0}
+main section{padding:29px 0 24px;border-bottom:1px solid var(--rule);scroll-margin:14px}main section:last-child{border-bottom:0}
+ul,ol{padding-left:1.5em;margin:8px 0 15px}li+li{margin-top:6px}p+ul{margin-top:-5px}
+code,pre{font-family:"Cascadia Mono",Consolas,monospace}p code,li code,td code{background:#eef1ec;padding:.1em .26em;border-radius:4px;font-size:.9em;overflow-wrap:anywhere}
+.code{margin:11px 0 18px;background:var(--dark);color:var(--light);border-radius:9px;overflow:hidden}.codehead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 13px;background:#2a3b34;color:#e0eee6;font-size:.85rem}
+button{background:#3b5147;color:#fff;border:1px solid #6b8475;border-radius:5px;font:inherit;padding:3px 9px;cursor:pointer;white-space:nowrap}button:hover{background:#4a6557}pre{font-size:.88rem;line-height:1.52;margin:0;padding:12px 15px;overflow-x:auto;tab-size:4}
+.download{display:inline-block;margin-top:13px;background:var(--accent);border:1px solid var(--accent);color:#fff;border-radius:7px;padding:6px 13px;font-size:.93rem;font-weight:650;text-decoration:none}.download:hover{background:#114a35}.tablewrap{overflow-x:auto;margin:11px 0 18px}table{border-collapse:collapse;width:100%;font-size:.93rem}th,td{border-bottom:1px solid var(--rule);padding:8px 11px;text-align:left;vertical-align:top}th{background:#e9efe8;color:#294539}tbody tr:nth-child(even){background:#f6f8f4}
+.check{background:var(--wash);border-left:3px solid #388062;padding:10px 14px;margin:13px 0 16px}.check p:last-child{margin-bottom:0}.check strong{color:#184f38}
+details{border:1px solid var(--rule);border-radius:7px;margin:10px 0 16px;padding:0 12px}summary{cursor:pointer;font-weight:650;padding:8px 0;color:#225a43}
+details[open]>summary{margin-bottom:4px}details .code:last-child{margin-bottom:12px}
+.links{font-size:.91rem;color:var(--muted);margin-top:13px}.note{color:var(--muted);font-size:.94rem}
+@media(max-width:620px){.page{padding:13px 17px 38px}header{padding-top:19px}nav{gap:5px 12px}th,td{padding:7px 8px}pre{font-size:.82rem}}
+@media print{body,.page{background:#fff}.page{max-width:none;padding:0}nav,button{display:none}.code{background:#eee;color:#111;border:1px solid #ccc}.codehead{background:#ddd;color:#111}pre{white-space:pre-wrap;overflow-wrap:anywhere}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к гайду</a>
+<div class="page">
+<header>
+<p class="eyebrow">Практикум к плану обучения Spark</p>
+<h1>От первого CSV до витрины в PySpark</h1>
+<p>На шести заказах ты напишешь ETL на Python, повторишь его в PySpark и посчитаешь выручку по дате и региону. Для каждого шага есть входные данные, команда запуска и ожидаемый результат.</p>
+<nav aria-label="Разделы">
+<a href="#result">Что получится</a><a href="#python">Python</a><a href="#spark">PySpark</a><a href="#sql">Витрина</a><a href="#performance">План Spark</a><a href="#next">Задания по неделям</a>
+</nav><p><a class='download' download='Spark_ETL_Starter.zip' href='data:application/zip;base64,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'>Скачать учебные файлы ZIP</a></p>
+</header>
+<main id="main">
+<section id="result">
+<h2>Что должно лежать в проекте</h2>
+<p>Скачай учебный архив по кнопке выше и распакуй <code>Spark_ETL_Starter.zip</code>. Папка <code>spark-etl-lab</code> содержит готовые примеры и синтетические данные. Папка <code>out</code> появится после запуска. Для первого занятия нужны <code>data/orders.csv</code> и Python.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Путь</th><th scope="col">Что там лежит</th></tr></thead><tbody><tr><td><code>data/orders.csv</code></td><td>Шесть входных заказов</td></tr><tr><td><code>data/customers.csv</code></td><td>Справочник клиентов для витрины</td></tr><tr><td><code>etl/clean_orders.py</code></td><td>Читает CSV, проверяет поля, пишет два CSV</td></tr><tr><td><code>tests/test_clean_orders.py</code></td><td>Пять проверок, включая повторный запуск</td></tr><tr><td><code>etl/spark_etl.py</code> и <code>etl/check_spark.py</code></td><td>Повторяют обработку в Spark и сравнивают строки с Python</td></tr><tr><td><code>etl/build_kpi.py</code></td><td>Строит витрину двумя способами, через DataFrame API и SQL</td></tr><tr><td><code>out/python/</code> и <code>out/spark/</code></td><td>Результаты после запуска скриптов</td></tr></tbody></table></div>
+<h3>Входной файл из шести строк</h3>
+<div class="code"><div class="codehead"><span>data/orders.csv</span><button type="button">Скопировать</button></div><pre><code>order_id,customer_id,order_date,amount
+101,C100,2026-12-01,120.50
+102,C200,2026-12-01,79.50
+103,C300,2026-12-02,50.00
+,C100,2026-12-02,30.00
+105,C100,2026-02-30,60.00
+106,C200,2026-12-02,abc</code></pre></div>
+<div class="check"><p><strong>Контрольный ответ.</strong> Пройдут заказы <code>101</code>, <code>102</code> и <code>103</code>. Их общая сумма равна <strong>250.00</strong>. Ещё три строки попадут в файл отклонений с разными причинами.</p></div>
+<p>Возьмём одно правило на каждый случай. ID заказа обязателен. Дата должна существовать и быть записана как <code>YYYY-MM-DD</code>. Сумма может быть нулевой или положительной с максимум двумя знаками после точки и десятью цифрами до точки. Если ошибок несколько, записываем первую в порядке ID → дата → сумма. Пустой или неизвестный клиент проверяется отдельно при построении витрины.</p>
+</section>
+
+<section id="python">
+<h2>Неделя 1 · Очисти CSV на Python</h2>
+<h3>Подготовь папку и запусти проверку</h3>
+<p>Открой PowerShell из папки <code>spark-etl-lab</code>, где лежит <code>etl/clean_orders.py</code>. Пример ниже использует установленный Python 3.11. Для установленного Python 3.12 поменяй <code>-3.11</code> на <code>-3.12</code>. Если команда <code>py</code> недоступна, проверь <code>python --version</code> и создай окружение через <code>python -m venv .venv</code>.</p>
+<div class="code"><div class="codehead"><span>PowerShell</span><button type="button">Скопировать</button></div><pre><code>py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m etl.clean_orders
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v</code></pre></div>
+<div class="code"><div class="codehead"><span>Консоль после запуска</span><button type="button">Скопировать</button></div><pre><code>input=6 clean=3 rejected=3 total=250.00
+...
+Ran 5 tests
+OK</code></pre></div>
+<p>Для практики с pytest запусти те же тесты через <code>.\.venv\Scripts\python.exe -m pip install pytest</code> и <code>.\.venv\Scripts\python.exe -m pytest -q</code>. Ожидается <code>5 passed</code>.</p>
+<h3>Во вторник напиши первую проверку</h3>
+<p>Создай собственный <code>exercises/practice.py</code>. Начни с чтения. <code>DictReader</code> возвращает запись как словарь, где ключи взяты из заголовка CSV. Все значения пока строки.</p>
+<div class="code"><div class="codehead"><span>exercises/practice.py</span><button type="button">Скопировать</button></div><pre><code>import csv
+
+with open("data/orders.csv", encoding="utf-8-sig", newline="") as file:
+    orders = list(csv.DictReader(file))
+
+print(orders[0])
+print(len(orders))</code></pre></div>
+<div class="code"><div class="codehead"><span>Первые две строки вывода</span><button type="button">Скопировать</button></div><pre><code>{'order_id': '101', 'customer_id': 'C100', 'order_date': '2026-12-01', 'amount': '120.50'}
+6</code></pre></div>
+<p>Следующий шаг — передай одну из записей в функцию <code>validate_order(row)</code>. Она возвращает пару. Для корректной строки это <code>(заказ, None)</code>, для отклонённой — <code>(None, причина)</code>. У корректного заказа дата становится <code>date</code>, сумма — <code>Decimal</code>.</p>
+<div class="code"><div class="codehead"><span>Первая проверка внутри validate_order</span><button type="button">Скопировать</button></div><pre><code>def validate_order(row):
+    order_id = row["order_id"].strip(" ")
+    if not order_id:
+        return None, "missing_order_id"
+
+    # Здесь добавь проверку даты и суммы.
+    return row, None</code></pre></div>
+<p>Проверь строку без ID отдельно. Затем добавь разбор даты через <code>date.fromisoformat</code> и обработай <code>ValueError</code> на <code>2026-02-30</code>. Для суммы начни с проверки формата, затем создай <code>Decimal</code> и сохрани два знака после точки. Сверься с эталоном, когда три случая отработают по отдельности.</p>
+<details><summary>Эталонный скрипт clean_orders.py</summary><div class="code"><div class="codehead"><span>etl/clean_orders.py</span><button type="button">Скопировать</button></div><pre><code>import argparse
+import csv
+import re
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+
+
+FIELDS = ("order_id", "customer_id", "order_date", "amount")
+DATE_FORMAT = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
+AMOUNT_FORMAT = r"[0-9]{1,10}(?:\.[0-9]{1,2})?"
+
+
+def validate_order(row):
+    """Return (cleaned_order, None) or (None, reason)."""
+    order_id = row["order_id"].strip(" ")
+    customer_id = row["customer_id"].strip(" ")
+    date_text = row["order_date"].strip(" ")
+    amount_text = row["amount"].strip(" ")
+
+    if not order_id:
+        return None, "missing_order_id"
+
+    if not re.fullmatch(DATE_FORMAT, date_text):
+        return None, "invalid_order_date"
+
+    try:
+        order_date = date.fromisoformat(date_text)
+    except ValueError:
+        return None, "invalid_order_date"
+
+    if not re.fullmatch(AMOUNT_FORMAT, amount_text):
+        return None, "invalid_amount"
+
+    return {
+        "order_id": order_id,
+        "customer_id": customer_id,
+        "order_date": order_date,
+        "amount": Decimal(amount_text).quantize(Decimal("0.01")),
+    }, None
+
+
+def write_csv(path, fieldnames, rows):
+    with path.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def run(input_path, output_dir):
+    clean_orders = []
+    rejected_orders = []
+
+    with input_path.open(encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file)
+        if reader.fieldnames != list(FIELDS):
+            raise ValueError(f"Expected columns {FIELDS}, got {reader.fieldnames}")
+
+        for row in reader:
+            if None in row or any(row[field] is None for field in FIELDS):
+                raise ValueError(f"Wrong number of fields on CSV line {reader.line_num}")
+
+            cleaned, reason = validate_order(row)
+            if reason is None:
+                clean_orders.append(cleaned)
+            else:
+                rejected_orders.append({**row, "reason": reason})
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    write_csv(output_dir / "orders_clean.csv", FIELDS, clean_orders)
+    write_csv(output_dir / "orders_rejected.csv", (*FIELDS, "reason"), rejected_orders)
+
+    total = sum((row["amount"] for row in clean_orders), Decimal("0.00"))
+    return len(clean_orders), len(rejected_orders), total
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", type=Path, default=Path("data/orders.csv"))
+    parser.add_argument("--output", type=Path, default=Path("out/python"))
+    args = parser.parse_args()
+
+    clean_count, rejected_count, total = run(args.input, args.output)
+    print(f"input={clean_count + rejected_count} clean={clean_count} "
+          f"rejected={rejected_count} total={total:.2f}")
+
+
+if __name__ == "__main__":
+    main()</code></pre></div></details>
+<h3>В четверг раздели результат на два файла</h3>
+<p>Пройди по входу циклом. Корректную запись добавляй в список <code>clean_orders</code>. Для отклонённой сохрани исходные четыре поля и допиши <code>reason</code>. В SQL это похоже на вычисление причины через <code>CASE</code> с последующим разделением через <code>WHERE reason IS NULL</code> и <code>WHERE reason IS NOT NULL</code>.</p>
+<div class="code"><div class="codehead"><span>out/python/orders_clean.csv</span><button type="button">Скопировать</button></div><pre><code>order_id,customer_id,order_date,amount
+101,C100,2026-12-01,120.50
+102,C200,2026-12-01,79.50
+103,C300,2026-12-02,50.00</code></pre></div>
+<div class="code"><div class="codehead"><span>out/python/orders_rejected.csv</span><button type="button">Скопировать</button></div><pre><code>order_id,customer_id,order_date,amount,reason
+,C100,2026-12-02,30.00,missing_order_id
+105,C100,2026-02-30,60.00,invalid_order_date
+106,C200,2026-12-02,abc,invalid_amount</code></pre></div>
+<h3>На выходных проверь, что решение работает на новых данных</h3>
+<ol>
+<li>Сгенерируй 90 валидных заказов по <code>100.00</code>, четыре записи без ID, три с невозможной датой и три с плохой суммой. Сохрани их отдельно от исходных шести.</li>
+<li>Передай новый файл и отдельную папку для выхода через <code>--input</code> и <code>--output</code>. Ожидается <code>input=100 clean=90 rejected=10 total=9000.00</code>.</li>
+<li>Запусти ту же команду снова. Число строк и содержимое обоих выходных CSV должны совпасть с результатом первого запуска.</li>
+<li>Сам добавь тест на заказ с двумя проблемами, например с пустым ID и плохой суммой. Проверь, что причина — <code>missing_order_id</code>.</li>
+</ol>
+<details><summary>Подсказка для генератора и тестов</summary><p>Для 90 корректных строк достаточно цикла <code>for index in range(1, 91)</code>. Меняй <code>order_id</code>, остальные значения могут повторяться. Три группы ошибок добавь отдельными циклами, меняя ровно одно поле.</p><div class="code"><div class="codehead"><span>tests/test_clean_orders.py</span><button type="button">Скопировать</button></div><pre><code>import csv
+import tempfile
+import unittest
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+
+from etl.clean_orders import run, validate_order
+
+
+FIXTURE = Path(__file__).resolve().parents[1] / "data" / "orders.csv"
+VALID = {
+    "order_id": "101",
+    "customer_id": "C100",
+    "order_date": "2026-12-01",
+    "amount": "120.50",
+}
+
+
+class OrderChecks(unittest.TestCase):
+    def test_valid_row(self):
+        order, reason = validate_order(VALID)
+        self.assertIsNone(reason)
+        self.assertEqual(order["order_date"], date(2026, 12, 1))
+        self.assertEqual(order["amount"], Decimal("120.50"))
+
+    def test_blank_id(self):
+        self.assertEqual(validate_order({**VALID, "order_id": " "}),
+                         (None, "missing_order_id"))
+
+    def test_impossible_date(self):
+        self.assertEqual(validate_order({**VALID, "order_date": "2026-02-30"}),
+                         (None, "invalid_order_date"))
+
+    def test_bad_amount(self):
+        for value in ("abc", "-10", "1.005", "1e2", "10000000000"):
+            with self.subTest(value=value):
+                self.assertEqual(validate_order({**VALID, "amount": value}),
+                                 (None, "invalid_amount"))
+
+    def test_output_and_second_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            expected = (3, 3, Decimal("250.00"))
+            self.assertEqual(run(FIXTURE, output), expected)
+            files = [output / "orders_clean.csv", output / "orders_rejected.csv"]
+            original_bytes = [path.read_bytes() for path in files]
+
+            with files[1].open(encoding="utf-8", newline="") as file:
+                self.assertCountEqual(
+                    [row["reason"] for row in csv.DictReader(file)],
+                    ["missing_order_id", "invalid_order_date", "invalid_amount"],
+                )
+
+            self.assertEqual(run(FIXTURE, output), expected)
+            self.assertEqual([path.read_bytes() for path in files], original_bytes)
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre></div></details>
+<p class="links"><a href="https://docs.python.org/3.11/library/csv.html">Python csv</a> · <a href="https://docs.pytest.org/en/stable/getting-started.html">pytest</a></p>
+</section>
+
+<section id="spark">
+<h2>Неделя 2 · Перенеси ту же обработку в PySpark</h2>
+<h3>Подготовь Spark на Windows через Ubuntu в WSL2</h3>
+<p>Если Ubuntu в WSL уже установлена, начни с команды запуска. Если Ubuntu отсутствует, открой PowerShell от имени администратора и выполни <code>wsl --install -d Ubuntu</code>. Если система попросит перезагрузиться, перезагрузись и заверши первую настройку Ubuntu.</p>
+<div class="code"><div class="codehead"><span>PowerShell в папке spark-etl-lab</span><button type="button">Скопировать</button></div><pre><code>wsl --list --verbose
+wsl -d Ubuntu --cd (Get-Location).Path</code></pre></div>
+<p class="note">Если дистрибутив называется, например, <code>Ubuntu-24.04</code>, подставь имя из списка. В Ubuntu выполни <code>ls data/orders.csv</code>, чтобы убедиться, что ты в папке проекта. Команды ниже копируют только учебные файлы в домашний каталог Linux. Там создаётся отдельное окружение.</p>
+<div class="code"><div class="codehead"><span>Терминал Ubuntu</span><button type="button">Скопировать</button></div><pre><code>mkdir -p ~/spark-etl-lab
+cp -r data etl exercises tests README.md ~/spark-etl-lab/
+cd ~/spark-etl-lab
+
+sudo apt update
+sudo apt install -y python3 python3-venv openjdk-17-jdk
+export JAVA_HOME="$(readlink -f /usr/bin/javac | sed 's:/bin/javac$::')"
+java -version
+python3 --version
+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install pyspark==4.0.2
+python -c "import pyspark; print(pyspark.__version__)"</code></pre></div>
+<p>Для проверки Java и Spark достаточно маленькой сессии. Выполни эту команду в активном окружении Ubuntu и найди число <code>10</code> в выводе.</p>
+<div class="code"><div class="codehead"><span>Терминал Ubuntu</span><button type="button">Скопировать</button></div><pre><code>python -c 'from pyspark.sql import SparkSession; s = SparkSession.builder.master("local[2]").getOrCreate(); print(s.range(10).count()); s.stop()'</code></pre></div>
+<h3>Запусти ETL и сверь две реализации</h3>
+<div class="code"><div class="codehead"><span>Терминал Ubuntu</span><button type="button">Скопировать</button></div><pre><code>python -m etl.clean_orders
+python -m etl.spark_etl
+python -m etl.check_spark</code></pre></div>
+<p>При первом запуске Spark покажет служебные сообщения. В выводе ищи схему <code>order_date: date</code> и <code>amount: decimal(12,2)</code>, три валидные строки и три отклонения. <code>orders_clean</code> и <code>orders_rejected</code> в <code>out/spark/</code> — каталоги с файлами Parquet. Сверка должна вывести <code>Matched clean=3 rejected=3</code> и сравнивает сами строки, включая причину отклонения.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">В SQL</th><th scope="col">В PySpark</th><th scope="col">Что происходит на примере</th></tr></thead><tbody><tr><td><code>SELECT ...</code></td><td><code>df.select(...)</code></td><td>Оставляешь нужные поля и даёшь им типы</td></tr><tr><td><code>WHERE ...</code></td><td><code>df.filter(...)</code></td><td>Разделяешь записи по наличию причины</td></tr><tr><td><code>CASE WHEN ...</code></td><td><code>F.when(...).when(...)</code></td><td>Присваиваешь причину первой выявленной ошибки</td></tr><tr><td><code>TRY_CAST</code></td><td><code>col.try_cast(...)</code></td><td>Плохая дата или сумма дают NULL, после чего строка отклоняется</td></tr></tbody></table></div>
+<p>Сначала прочитай все четыре поля как <code>STRING</code>. Так исходное <code>abc</code> и дата <code>2026-02-30</code> остаются видны в отклонённых записях. В чистом наборе преобразуй типы. Обрати внимание на пару строк, в которых строится план обработки и где реально записываются данные.</p>
+<details><summary>Эталонный скрипт spark_etl.py</summary><div class="code"><div class="codehead"><span>etl/spark_etl.py</span><button type="button">Скопировать</button></div><pre><code>import argparse
+from pathlib import Path
+
+from pyspark.sql import SparkSession, functions as F
+
+from etl.clean_orders import AMOUNT_FORMAT, DATE_FORMAT, FIELDS
+
+
+def clean_and_reject(raw):
+    order_id = F.trim(F.coalesce(F.col("order_id"), F.lit("")))
+    customer_id = F.trim(F.coalesce(F.col("customer_id"), F.lit("")))
+    date_text = F.trim(F.coalesce(F.col("order_date"), F.lit("")))
+    amount_text = F.trim(F.coalesce(F.col("amount"), F.lit("")))
+    parsed_date = date_text.try_cast("date")
+    parsed_amount = amount_text.try_cast("decimal(12,2)")
+
+    valid_date = (
+        date_text.rlike(r"\A" + DATE_FORMAT + r"\z")
+        &amp; ~date_text.startswith("0000-")
+        &amp; parsed_date.isNotNull()
+    )
+    valid_amount = (
+        amount_text.rlike(r"\A" + AMOUNT_FORMAT + r"\z")
+        &amp; parsed_amount.isNotNull()
+    )
+    reason = (
+        F.when(order_id == "", "missing_order_id")
+        .when(~valid_date, "invalid_order_date")
+        .when(~valid_amount, "invalid_amount")
+    )
+    classified = raw.withColumn("reason", reason)
+
+    clean = classified.filter(F.col("reason").isNull()).select(
+        order_id.alias("order_id"),
+        customer_id.alias("customer_id"),
+        parsed_date.alias("order_date"),
+        parsed_amount.alias("amount"),
+    )
+    rejected = classified.filter(F.col("reason").isNotNull()).select(
+        *(F.coalesce(F.col(field), F.lit("")).alias(field) for field in FIELDS),
+        "reason",
+    )
+    return clean, rejected
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", type=Path, default=Path("data/orders.csv"))
+    parser.add_argument("--output", type=Path, default=Path("out/spark"))
+    args = parser.parse_args()
+
+    spark = SparkSession.builder.master("local[2]").appName("Orders ETL").getOrCreate()
+    spark.sparkContext.setLogLevel("ERROR")
+    try:
+        schema = ", ".join(f"{field} STRING" for field in FIELDS)
+        raw = (spark.read.schema(schema)
+               .option("header", True)
+               .option("enforceSchema", False)
+               .option("mode", "FAILFAST")
+               .csv(args.input.resolve().as_uri()))
+
+        clean, rejected = clean_and_reject(raw)
+        clean_path = (args.output / "orders_clean").resolve().as_uri()
+        rejected_path = (args.output / "orders_rejected").resolve().as_uri()
+        clean.write.mode("overwrite").parquet(clean_path)
+        rejected.write.mode("overwrite").parquet(rejected_path)
+
+        saved_clean = spark.read.parquet(clean_path)
+        saved_rejected = spark.read.parquet(rejected_path)
+        saved_clean.printSchema()
+        saved_clean.orderBy("order_id").show(truncate=False)
+        saved_rejected.select("order_id", "reason").orderBy("order_id").show(truncate=False)
+        saved_clean.agg(F.sum("amount").alias("total")).show()
+    finally:
+        spark.stop()
+
+
+if __name__ == "__main__":
+    main()</code></pre></div></details>
+<details><summary>Сверка Python и PySpark построчно</summary><div class="code"><div class="codehead"><span>etl/check_spark.py</span><button type="button">Скопировать</button></div><pre><code>import csv
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+
+from pyspark.sql import SparkSession
+
+
+def read_csv(path):
+    with Path(path).open(encoding="utf-8", newline="") as file:
+        return list(csv.DictReader(file))
+
+
+def main():
+    spark = SparkSession.builder.master("local[2]").appName("Check orders").getOrCreate()
+    spark.sparkContext.setLogLevel("ERROR")
+    try:
+        python_clean = read_csv("out/python/orders_clean.csv")
+        python_rejected = read_csv("out/python/orders_rejected.csv")
+        spark_clean = spark.read.parquet(Path("out/spark/orders_clean").resolve().as_uri())
+        spark_rejected = spark.read.parquet(
+            Path("out/spark/orders_rejected").resolve().as_uri()
+        )
+
+        # These row-level checks are for the small training fixture.
+        expected_clean = sorted((
+            row["order_id"], row["customer_id"],
+            date.fromisoformat(row["order_date"]), Decimal(row["amount"]),
+        ) for row in python_clean)
+        actual_clean = sorted(tuple(row) for row in spark_clean.collect())
+        assert actual_clean == expected_clean, (actual_clean, expected_clean)
+
+        columns = ("order_id", "customer_id", "order_date", "amount", "reason")
+        expected_rejected = sorted(tuple(row[name] for name in columns)
+                                   for row in python_rejected)
+        actual_rejected = sorted(tuple(row[name] for name in columns)
+                                 for row in spark_rejected.collect())
+        assert actual_rejected == expected_rejected, (actual_rejected, expected_rejected)
+        print(f"Matched clean={len(actual_clean)} rejected={len(actual_rejected)}")
+    finally:
+        spark.stop()
+
+
+if __name__ == "__main__":
+    main()</code></pre></div></details>
+<div class="check"><p><strong>Задание самому.</strong> Добавь седьмую строку с ID <code>107</code>, датой <code>2026-12-02</code> и суммой <code>1.005</code>. Запусти все три команды снова. Должно быть три корректных строки, четыре отклонения и общая сумма <code>250.00</code>. Для <code>107</code> причина — <code>invalid_amount</code>. Перед следующим разделом верни исходные шесть строк и перезапусти ETL.</p></div>
+<p class="links"><a href="https://learn.microsoft.com/en-us/windows/wsl/install">Установка WSL</a> · <a href="https://spark.apache.org/docs/4.0.2/api/python/getting_started/install.html">Установка PySpark</a> · <a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.Column.try_cast.html">Column.try_cast</a></p>
+</section>
+
+<section id="sql">
+<h2>Недели 3–4 · Построй первую витрину</h2>
+<p>Зерно витрины — одна строка на <strong>дату и регион</strong>. Факт — чистые заказы. Справочник — две строки, <code>C100 → North</code> и <code>C200 → South</code>. Заказ клиента <code>C300</code> должен сохраниться в регионе <code>UNMAPPED</code>. Перед соединением проверь уникальность <code>customer_id</code> в справочнике, иначе join может размножить заказы и завысить выручку.</p>
+<div class="code"><div class="codehead"><span>SQL после регистрации DataFrame как временных представлений</span><button type="button">Скопировать</button></div><pre><code>SELECT
+    o.order_date,
+    COALESCE(c.region, 'UNMAPPED') AS region,
+    COUNT(*) AS order_count,
+    SUM(o.amount) AS revenue
+FROM clean_orders AS o
+LEFT JOIN customers AS c
+    ON o.customer_id = c.customer_id
+GROUP BY o.order_date, COALESCE(c.region, 'UNMAPPED')</code></pre></div>
+<div class="code"><div class="codehead"><span>Тот же расчёт через DataFrame API</span><button type="button">Скопировать</button></div><pre><code>(orders.join(customers, "customer_id", "left")
+ .withColumn("region", F.coalesce("region", F.lit("UNMAPPED")))
+ .groupBy("order_date", "region")
+ .agg(F.count("*").alias("order_count"), F.sum("amount").alias("revenue")))</code></pre></div>
+<div class="code"><div class="codehead"><span>Терминал Ubuntu после python -m etl.spark_etl</span><button type="button">Скопировать</button></div><pre><code>python -m etl.build_kpi</code></pre></div>
+<div class="tablewrap"><table><thead><tr><th scope="col">order_date</th><th scope="col">region</th><th scope="col">order_count</th><th scope="col">revenue</th></tr></thead><tbody><tr><td>2026-12-01</td><td>North</td><td>1</td><td>120.50</td></tr><tr><td>2026-12-01</td><td>South</td><td>1</td><td>79.50</td></tr><tr><td>2026-12-02</td><td>UNMAPPED</td><td>1</td><td>50.00</td></tr></tbody></table></div>
+<p>Скрипт сравнивает DataFrame и SQL на маленьком примере, показывает физический план и пишет витрину в <code>out/spark/kpi_by_day_region/</code>. Добавь во входной справочник второй <code>C100</code>. Скрипт должен остановиться с ошибкой <code>Duplicate customer_id in customers.csv</code>.</p>
+<details><summary>Эталонный скрипт build_kpi.py</summary><div class="code"><div class="codehead"><span>etl/build_kpi.py</span><button type="button">Скопировать</button></div><pre><code>from pathlib import Path
+
+from pyspark.sql import SparkSession, functions as F
+
+
+KPI_SQL = """
+SELECT
+    o.order_date,
+    COALESCE(c.region, 'UNMAPPED') AS region,
+    COUNT(*) AS order_count,
+    SUM(o.amount) AS revenue
+FROM clean_orders AS o
+LEFT JOIN customers AS c
+    ON o.customer_id = c.customer_id
+GROUP BY o.order_date, COALESCE(c.region, 'UNMAPPED')
+"""
+
+
+def build_kpi(orders, customers):
+    return (
+        orders.join(customers, "customer_id", "left")
+        .withColumn("region", F.coalesce("region", F.lit("UNMAPPED")))
+        .groupBy("order_date", "region")
+        .agg(F.count("*").alias("order_count"), F.sum("amount").alias("revenue"))
+    )
+
+
+def main():
+    spark = SparkSession.builder.master("local[2]").appName("Daily order KPI").getOrCreate()
+    spark.sparkContext.setLogLevel("ERROR")
+    try:
+        orders = spark.read.parquet(Path("out/spark/orders_clean").resolve().as_uri())
+        customers = (spark.read.schema("customer_id STRING, region STRING")
+                     .option("header", True)
+                     .option("enforceSchema", False)
+                     .option("mode", "FAILFAST")
+                     .csv(Path("data/customers.csv").resolve().as_uri()))
+
+        duplicate_keys = customers.groupBy("customer_id").count().filter("count &gt; 1")
+        if duplicate_keys.limit(1).count():
+            raise ValueError("Duplicate customer_id in customers.csv")
+
+        by_dataframe = build_kpi(orders, customers).orderBy("order_date", "region")
+        orders.createOrReplaceTempView("clean_orders")
+        customers.createOrReplaceTempView("customers")
+        by_sql = spark.sql(KPI_SQL).orderBy("order_date", "region")
+
+        if by_dataframe.collect() != by_sql.collect():
+            raise ValueError("DataFrame and SQL results differ")
+
+        by_dataframe.show(truncate=False)
+        by_dataframe.explain("formatted")
+        destination = Path("out/spark/kpi_by_day_region").resolve().as_uri()
+        by_dataframe.write.mode("overwrite").parquet(destination)
+    finally:
+        spark.stop()
+
+
+if __name__ == "__main__":
+    main()</code></pre></div></details>
+<div class="check"><p><strong>Задание на неделю 4.</strong> Создай три версии заказа <code>101</code>. Пусть у двух последних версий одинаковый <code>updated_at</code>, а <code>event_id</code> равны <code>20</code> и <code>21</code>. Победитель — <code>event_id=21</code>. Подсказка для SQL — <code>row_number() OVER (PARTITION BY order_id ORDER BY updated_at DESC, event_id DESC)</code>. Перенеси это на <code>Window.partitionBy(...).orderBy(...)</code> в PySpark и проверь, что на каждый заказ осталась одна строка.</p></div>
+</section>
+
+<section id="performance">
+<h2>Недели 5–10 · Научись читать выполнение Spark</h2>
+<p>Начни с проверяемого эксперимента. Сгенерируй 100&nbsp;000 заказов и справочник из 100 клиентов. В обоих запусках должна получиться одна сумма <strong>2&nbsp;500&nbsp;000 на каждый из четырёх регионов</strong>. Меняется стратегия соединения. Данные и результат одинаковые.</p>
+<details><summary>Код эксперимента для отдельного файла join_experiment.py</summary><div class="code"><div class="codehead"><span>join_experiment.py</span><button type="button">Скопировать</button></div><pre><code>from pyspark.sql import SparkSession, functions as F
+
+spark = (
+    SparkSession.builder.master("local[2]")
+    .appName("Join experiment")
+    .config("spark.sql.adaptive.enabled", "false")
+    .config("spark.sql.autoBroadcastJoinThreshold", "-1")
+    .config("spark.sql.shuffle.partitions", "8")
+    .getOrCreate()
+)
+
+orders = spark.range(100_000).select(
+    (F.col("id") % 100).alias("customer_id"),
+    F.lit(100).alias("amount"),
+)
+customers = spark.range(100).select(
+    F.col("id").alias("customer_id"),
+    (F.col("id") % 4).alias("region"),
+)
+
+for name, dim in (("baseline", customers), ("broadcast", F.broadcast(customers))):
+    kpi = (orders.join(dim, "customer_id")
+           .groupBy("region")
+           .agg(F.sum("amount").alias("total")))
+    print(name)
+    kpi.explain("formatted")
+    kpi.orderBy("region").show()
+
+input("Посмотри Spark UI. Затем нажми Enter, чтобы закрыть сессию: ")
+spark.stop()</code></pre></div></details>
+<ol>
+<li>Сохрани код в <code>exercises/join_experiment.py</code> и запусти <code>python -m exercises.join_experiment</code> в Ubuntu. Открой <a href="http://localhost:4040">Spark UI</a>, пока программа ждёт на строке <code>input(...)</code>. Если 4040 занят, посмотри адрес в стартовых логах Spark.</li>
+<li>В физическом плане найди оператор join. В запуске с подсказкой ожидай <code>BroadcastHashJoin</code> или соответствующий узел с таким именем и <code>BroadcastExchange</code>. В базовом плане посмотри, есть ли <code>SortMergeJoin</code> и обмен входами по ключу.</li>
+<li>Раздели обмен для соединения и обмен для <code>groupBy</code>. Broadcast справочника может убрать перераспределение входов для join, а агрегации по регионам всё равно может понадобиться shuffle.</li>
+<li>В UI открой <strong>SQL</strong>, затем связанный stage. Запиши размер входа, оператор join, <strong>shuffle read/write</strong> и время. Сравнение с Greenplum начни с места перемещения данных, как при чтении <code>Motion</code> в плане.</li>
+</ol>
+<div class="tablewrap"><table><thead><tr><th scope="col">Запуск</th><th scope="col">Оператор join</th><th scope="col">Что записать в отчёт</th></tr></thead><tbody><tr><td>Базовый</td><td>По физическому плану</td><td>Объём shuffle и stage, который его создал</td></tr><tr><td>С broadcast</td><td>По физическому плану</td><td>Размер broadcast и shuffle, который остался после join</td></tr><tr><td>Оба</td><td>Сумма по каждому региону</td><td>Четыре строки × 2 500 000</td></tr></tbody></table></div>
+<p class="note">В учебном сравнении AQE выключен, чтобы проще увидеть разницу планов. Для задачи с перекосом на неделе 9 найди длинную задачу в UI и только затем сравни один и тот же запрос с AQE и без него. Эффект зависит от плана, распределения данных и порогов Spark.</p>
+<p class="links"><a href="https://spark.apache.org/docs/4.0.2/web-ui.html">Spark UI</a> · <a href="https://spark.apache.org/docs/4.0.2/sql-performance-tuning.html">Spark SQL performance tuning</a> · <a href="https://github.com/DataTalksClub/data-engineering-zoomcamp/blob/main/06-batch/README.md">Видео DataTalksClub</a></p>
+</section>
+
+<section id="next">
+<h2>Как делать следующие недели самостоятельно</h2>
+<p>Для каждой задачи сначала выпиши 3–6 входных строк и ожидаемый ответ. Затем сделай самый маленький запуск, который проверяет правило. В конце оставь в репозитории команду запуска, контрольную выборку и доказательство результата.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Недели</th><th scope="col">Что сделать на тех же данных</th><th scope="col">Как понять, что готово</th></tr></thead><tbody><tr><td>5–6 · Повторение и Parquet</td><td>Запиши заказы в Parquet с <code>partitionBy("order_date")</code>. Отфильтруй одну дату и посмотри <code>explain("formatted")</code>.</td><td>За 1 декабря получишь два заказа на <strong>200.00</strong>. План чтения покажет фильтр по разделу. В отчёте отдельно укажи число вычислительных партиций и каталоги по датам.</td></tr><tr><td>7–8 · Shuffle и join</td><td>Повтори эксперимент выше. Добавь скрин этапа в UI и два фрагмента физического плана.</td><td>Выручка совпадает. Можешь показать место перераспределения и объяснить, где broadcast убрал работу.</td></tr><tr><td>9 · Перекос</td><td>Сделай распределение, где 90% заказов относятся к одному <code>customer_id</code>. Сравни длительность задач внутри одного stage.</td><td>Покажи разброс длительностей и объём shuffle. Для AQE сохрани итоговый физический план и объясни наблюдение по метрикам.</td></tr><tr><td>10 · Пересчёт по дате</td><td>Сделай команду с параметром <code>--date 2026-12-01</code>. Затем измени сумму заказа 101 со 120.50 на 130.50 и пересчитай этот день.</td><td>Выручка 1 декабря изменится с <strong>200.00 до 210.00</strong>. 2 декабря останется <strong>50.00</strong>. Повтор снова даёт те же результаты.</td></tr><tr><td>11–12 · Iceberg и MinIO</td><td>Загрузи первоначальное состояние, затем исправление заказа 101. Проверь два снимка Iceberg и переложи хранение на MinIO.</td><td>В старом снимке 120.50, в актуальном 130.50. Отдельная Spark-сессия после перезапуска читает те же данные из таблицы.</td></tr><tr><td>13 · Airflow</td><td>Собери DAG из трёх задач <code>load → build_kpi → check</code>. Сделай тестовый сбой в <code>build_kpi</code>, проверь retry и пересчёт одной даты.</td><td>В логах видна та же дата в каждой попытке. После исправления витрина за день заполнена один раз.</td></tr><tr><td>14 · Kafka</td><td>Отправь события с <code>event_id=1001</code> и <code>1002</code>. Перезапусти поток с тем же checkpoint, затем отправь 1002 повторно как новое сообщение.</td><td>Перезапуск сам по себе не добавил строки. Новое сообщение с тем же бизнес-ID можно увидеть в raw. Пакетная обработка дедуплицирует по выбранному ключу.</td></tr><tr><td>15 · ClickHouse</td><td>Опубликуй дневную витрину в ClickHouse и повтори публикацию 1 декабря.</td><td>Для исходного примера у даты две региональные строки на <strong>200.00</strong>. Отдельно проверь, что произойдёт с уже опубликованным днём после пересчёта в пустой результат.</td></tr><tr><td>16–17 · Демо</td><td>Покажи запуск, сверку, физический план и пересчёт даты. Для возврата задай правило, к какой дате его относишь. Например, возврат 20.00 зачисляй на дату возврата.</td><td>При чистом запуске другой человек получает тот же результат. Ты можешь объяснить, где хранится состояние, почему не размножается витрина и как обнаружил shuffle.</td></tr></tbody></table></div>
+<h3>Пример записи результата в README</h3>
+<div class="code"><div class="codehead"><span>README.md</span><button type="button">Скопировать</button></div><pre><code>### Пересчёт 1 декабря
+В исходных данных за 1 декабря два заказа на 200.00.
+Правка заказа 101 меняет сумму дня на 210.00.
+Повторный запуск оставляет 210.00 и две строки по регионам.
+Сумма за 2 декабря остаётся 50.00.</code></pre></div>
+<div class="check"><p><strong>Начни с одного запуска.</strong> Распакуй архив, запусти <code>etl/clean_orders.py</code>, открой оба CSV и сверь их с образцом. Затем в своём <code>exercises/practice.py</code> повтори чтение и проверку пустого ID. Этого достаточно для первого подхода к задаче.</p></div>
+</section>
+</main>
+</div>
+<script>
+async function copyCode(button) {
+  const value = button.closest(".code").querySelector("code").textContent;
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch (error) {
+    const area = document.createElement("textarea");
+    area.value = value;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.append(area);
+    area.select();
+    const copied = document.execCommand("copy");
+    area.remove();
+    if (!copied) {
+      button.textContent = "Выдели код вручную";
+      return;
+    }
+  }
+  button.textContent = "Скопировано";
+  window.setTimeout(() => { button.textContent = "Скопировать"; }, 1400);
+}
+document.querySelectorAll(".code button").forEach((button) => {
+  button.addEventListener("click", () => copyCode(button));
+});
+</script>
+</body>
+</html>
